@@ -26,20 +26,20 @@ func Alias(name, version string) error {
 
 	canonical, err := util.NormalizeVersion(version)
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	if !util.IsInstalled(canonical) {
 		// Aliasing an uninstalled version is allowed (like nvm), but the
 		// value must exist remotely unless "latest".
 		resolved, rerr := resolveTarget(version)
 		if rerr != nil {
-			return fail("%v", rerr)
+			return fail("%w", rerr)
 		}
 		canonical = resolved
 	}
 
 	if err := util.SetDefaultVersion(canonical); err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	if err := ensureShim(); err != nil {
 		fmt.Println(color.YellowString("Warning: could not install the bun shim: %v", err))

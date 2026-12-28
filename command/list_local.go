@@ -13,7 +13,7 @@ import (
 func List() error {
 	versions, err := util.LocalVersions()
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	if len(versions) == 0 {
 		fmt.Println("no versions installed yet — run 'bvm install latest'")
@@ -22,7 +22,7 @@ func List() error {
 
 	def, err := util.DefaultVersion()
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	_, pinned := util.FindRCHere()
 

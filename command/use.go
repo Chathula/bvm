@@ -31,7 +31,7 @@ func Use(reset, save bool, arg string) error {
 	if arg == "default" {
 		rcPath, _ := util.FindRCHere()
 		if err := util.RemoveRC(); err != nil {
-			return fail("%v", err)
+			return fail("%w", err)
 		}
 		if rcPath == "" {
 			fmt.Println("No local pin here — this directory already follows the default.")
@@ -44,7 +44,7 @@ func Use(reset, save bool, arg string) error {
 
 	version, err := util.NormalizeVersion(arg)
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	if !util.IsInstalled(version) {
 		return fail("version %s is not installed — run 'bvm install %s'", version, version)
@@ -52,7 +52,7 @@ func Use(reset, save bool, arg string) error {
 
 	if save {
 		if err := util.WriteRC(version); err != nil {
-			return fail("%v", err)
+			return fail("%w", err)
 		}
 		if err := ensureShim(); err != nil {
 			fmt.Println(color.YellowString("Warning: could not install the bun shim: %v", err))
@@ -79,7 +79,7 @@ func Use(reset, save bool, arg string) error {
 func showResolution() error {
 	version, source, err := util.ResolveVersion()
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	fmt.Printf("bun %s (%s)\n", color.GreenString(version), source)
 	return nil

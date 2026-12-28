@@ -1,7 +1,7 @@
 package command
 
 import (
-	"errors"
+	"fmt"
 	"os"
 	"strings"
 
@@ -10,9 +10,9 @@ import (
 
 const rcFileName = ".bvmrc"
 
-// fail wraps an error message with red coloring for CLI output.
+// fail colors the format string, leaving fmt.Errorf to wrap any %w operands.
 func fail(format string, a ...any) error {
-	return errors.New(color.RedString(format, a...))
+	return fmt.Errorf(color.RedString("%s", format), a...)
 }
 
 // resolveVersionArg returns an explicit version argument, or falls back to

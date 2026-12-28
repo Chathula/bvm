@@ -14,7 +14,7 @@ var remoteVersions = util.RemoteVersions
 func ListRemote() error {
 	versions, err := remoteVersions()
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	for i, version := range versions {
 		if i == len(versions)-1 {
