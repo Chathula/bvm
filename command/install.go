@@ -29,12 +29,12 @@ func Install(arg string) error {
 
 	platform, err := detectPlatformFn()
 	if err != nil {
-		return fail("Platform not supported: %v", err)
+		return fail("Platform not supported: %w", err)
 	}
 
 	version, err := resolveTarget(arg)
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 
 	if util.IsInstalled(version) {
@@ -49,26 +49,26 @@ func Install(arg string) error {
 
 	dir, err := util.VersionDir(version)
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 
 	archivePath := filepath.Join(dir, platform.AssetName())
 	if err := downloadFile(platform.DownloadURL(version), archivePath); err != nil {
 		os.RemoveAll(dir)
-		return fail("Failed downloading bun %s: %v", version, err)
+		return fail("Failed downloading bun %s: %w", version, err)
 	}
 	defer os.Remove(archivePath) // failure paths drop the whole dir anyway
 
 	if _, err := util.ExtractBunBinary(archivePath, dir); err != nil {
 		os.RemoveAll(dir)
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 
 	if err := ensureShim(); err != nil {
-		return fail("Installed but could not set up the bun shim: %v", err)
+		return fail("Installed but could not set up the bun shim: %w", err)
 	}
 
 	// First ever install records itself as the default alias, so new shells

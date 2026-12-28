@@ -14,11 +14,11 @@ import (
 func Uninstall(arg string) error {
 	version, err := util.NormalizeVersion(arg)
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	dir, err := util.VersionDir(version)
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	if !util.IsInstalled(version) {
 		return fail("version %s is not installed", version)
@@ -30,12 +30,12 @@ func Uninstall(arg string) error {
 	}
 
 	if err := util.RemoveAll(dir); err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 
 	if def, _ := util.DefaultVersion(); def == version {
 		if err := reassignDefault(version); err != nil {
-			return fail("%v", err)
+			return fail("%w", err)
 		}
 	}
 	return nil

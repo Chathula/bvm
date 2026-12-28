@@ -14,11 +14,11 @@ import (
 func Exec(version string, args []string) error {
 	norm, err := util.NormalizeVersion(version)
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	dir, err := util.VersionDir(norm)
 	if err != nil {
-		return fail("%v", err)
+		return fail("%w", err)
 	}
 	bin := filepath.Join(dir, util.BinaryName())
 	if _, err := os.Stat(bin); err != nil {

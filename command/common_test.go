@@ -1,12 +1,37 @@
 package command
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/chathula/bvm/util"
+	"github.com/fatih/color"
 )
+
+func TestFailPreservesCause(t *testing.T) {
+	cause := &os.PathError{Op: "open", Path: "100% done", Err: os.ErrNotExist}
+	for _, noColor := range []bool{false, true} {
+		t.Run(map[bool]string{true: "plain", false: "colored"}[noColor], func(t *testing.T) {
+			original := color.NoColor
+			color.NoColor = noColor
+			t.Cleanup(func() { color.NoColor = original })
+
+			err := fail("install %s: %w", "1.2.3", cause)
+			if !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("lost underlying error: %v", err)
+			}
+			var pathErr *os.PathError
+			if !errors.As(err, &pathErr) || pathErr != cause {
+				t.Fatalf("lost path error: %v", err)
+			}
+			if want := color.RedString("install %s: %v", "1.2.3", cause); err.Error() != want {
+				t.Fatalf("got %q, want %q", err, want)
+			}
+		})
+	}
+}
 
 func TestResolveVersionArgExplicitWins(t *testing.T) {
 	tmp := t.TempDir()
