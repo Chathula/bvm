@@ -3,6 +3,7 @@ package command
 import (
 	"archive/zip"
 	"bytes"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -278,6 +279,23 @@ func TestDownloadErrorBranches(t *testing.T) {
 	os.MkdirAll(occupied+".part", 0o755)
 	if err := download(srvOK.URL, occupied); err == nil {
 		t.Fatal("expected create error for directory-occupied .part path")
+	}
+
+	// A file cannot be renamed over a directory, even on Unix.
+	targetDir := filepath.Join(t.TempDir(), "archive")
+	if err := os.Mkdir(targetDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	err := download(srvOK.URL, targetDir)
+	var renameErr *os.LinkError
+	if !errors.As(err, &renameErr) || renameErr.Op != "rename" {
+		t.Fatalf("expected rename error, got %v", err)
+	}
+	if _, err := os.Stat(targetDir + ".part"); !os.IsNotExist(err) {
+		t.Fatal(".part file left behind after failed rename")
+	}
+	if info, err := os.Stat(targetDir); err != nil || !info.IsDir() {
+		t.Fatal("destination directory was not preserved")
 	}
 
 	if err := download(srvOK.URL, dest); err != nil {

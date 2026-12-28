@@ -134,5 +134,9 @@ func download(url, dest string) error {
 		os.Remove(tmp)
 		return copyErr
 	}
-	return os.Rename(tmp, dest)
+	if err := os.Rename(tmp, dest); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return nil
 }
